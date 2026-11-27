@@ -23,3 +23,11 @@
 ## Key Concept Learned (`.gitignore`)
 
 We learned how `.gitignore` protects sensitive data. By listing filenames like `.env` (which holds our database username and password) and heavy folders like `node_modules/` in plain text inside `.gitignore`, Git automatically ignores them so secrets are never pushed to GitHub.
+
+# Day 02 Report — Auth Engine, Password Hashing & Custom Middleware
+
+## Key Concepts Learned
+
+- **Password Hashing (`bcryptjs`):** Passwords are salted and hashed inside a Mongoose `pre("save")` hook before hitting MongoDB, and hidden from API queries using `select: false`.
+- **Stateless JWT Auth (`jsonwebtoken`):** On login, Express signs a token containing `{ id, role }` using `JWT_SECRET`. Clients send it in the `Authorization: Bearer <token>` header.
+- **Custom Express Middleware Chain:** Requests pass through `protect` (verifies token & active account) → `authorize("Admin")` (Role-Based Access Control) → Controller → Centralized `errorHandler` (converts Mongoose/JWT errors into consistent JSON).
