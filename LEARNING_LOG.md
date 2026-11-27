@@ -1,0 +1,25 @@
+# Day 01 Report — Project Setup & Troubleshooting
+
+## What We Accomplished
+
+- Created the project folder structure (`client` for React + Bootstrap 5.3.9 and `server` for Node.js + Express).
+- Connected the backend to MongoDB Atlas and verified the live `/api/health` endpoint in the browser.
+- Initialized Git and pushed the Day 1 setup safely to GitHub.
+
+## Problems We Ran Into & How We Solved Them
+
+1. **ES Modules vs. CommonJS (`server/package.json`):**  
+   By default, Node.js uses `"type": "commonjs"` (legacy), which requires `const express = require("express")` in `server/index.js`. Since this is a modern project, we switched to `"type": "module"` so we can use standard ES `import` statements (`import express from "express"`).
+
+2. **MongoDB Atlas Connection Error (`SRV` vs. `Standard` URI):**  
+   We ran into a Mongoose database connection error with the default `mongodb+srv://` link. We solved this in MongoDB Atlas under **Connect → HRCluster** by toggling on the **Legacy / Standard URI String** (`mongodb://...`) and updating `.env`.
+
+3. **Client Vite / Rolldown Binary Error on Windows:**  
+   When running `npm run dev` in the `client` folder, Rolldown's Windows native binary (`@rolldown/binding-win32-x64-msvc`) failed to load. After installing the Microsoft Visual C++ Redistributable and restarting, we fixed it by deleting `node_modules` and `package-lock.json` and doing a clean reinstall:
+   - `Remove-Item -Recurse -Force node_modules, package-lock.json`
+   - `npm install`  
+     After that, `npm run dev` ran smoothly and loaded the app in `localhost`.
+
+## Key Concept Learned (`.gitignore`)
+
+We learned how `.gitignore` protects sensitive data. By listing filenames like `.env` (which holds our database username and password) and heavy folders like `node_modules/` in plain text inside `.gitignore`, Git automatically ignores them so secrets are never pushed to GitHub.
