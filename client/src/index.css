@@ -1,0 +1,45 @@
+:root,
+[data-bs-theme="dark"] {
+  --bs-body-bg: #020617;
+  --bs-body-color: #f1f5f9;
+  --bs-tertiary-bg: #0f172a;
+  --bs-secondary-bg: #1e293b;
+  --bs-border-color: rgba(148, 163, 184, 0.16);
+  --bs-primary: #6366f1;
+  --bs-primary-rgb: 99, 102, 241;
+}
+
+body {
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pulse-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 1rem;
+}
+
+.pulse-tile {
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 0.75rem;
+}
+
+.pulse-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  background: rgba(99, 102, 241, 0.16);
+  color: #818cf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
