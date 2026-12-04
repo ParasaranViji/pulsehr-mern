@@ -1,3 +1,8 @@
+/* =========================================================
+   PulseHR India — Bootstrap 5.3.9 Custom Design Tokens
+   Theme: Midnight Slate & Electric Indigo (Dark + Light)
+   ========================================================= */
+
 :root,
 [data-bs-theme="dark"] {
   --bs-body-bg: #020617;
@@ -7,6 +12,34 @@
   --bs-border-color: rgba(148, 163, 184, 0.16);
   --bs-primary: #6366f1;
   --bs-primary-rgb: 99, 102, 241;
+
+  --pulse-surface: rgba(15, 23, 42, 0.9);
+  --pulse-tile: rgba(30, 41, 59, 0.55);
+  --pulse-sidebar-bg: #0b1120;
+  --pulse-navbar-bg: rgba(11, 17, 32, 0.85);
+  --pulse-hover-bg: rgba(99, 102, 241, 0.12);
+  --pulse-active-bg: rgba(99, 102, 241, 0.2);
+  --pulse-active-text: #a5b4fc;
+  --pulse-muted: #94a3b8;
+}
+
+[data-bs-theme="light"] {
+  --bs-body-bg: #f8fafc;
+  --bs-body-color: #0f172a;
+  --bs-tertiary-bg: #ffffff;
+  --bs-secondary-bg: #f1f5f9;
+  --bs-border-color: #e2e8f0;
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+
+  --pulse-surface: #ffffff;
+  --pulse-tile: #f8fafc;
+  --pulse-sidebar-bg: #ffffff;
+  --pulse-navbar-bg: rgba(255, 255, 255, 0.9);
+  --pulse-hover-bg: rgba(79, 70, 229, 0.08);
+  --pulse-active-bg: rgba(79, 70, 229, 0.12);
+  --pulse-active-text: #4338ca;
+  --pulse-muted: #64748b;
 }
 
 body {
@@ -19,17 +52,21 @@ body {
     Roboto,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
+/* Cards & Tiles */
 .pulse-card {
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: var(--pulse-surface);
+  border: 1px solid var(--bs-border-color);
   border-radius: 1rem;
 }
 
 .pulse-tile {
-  background: rgba(30, 41, 59, 0.55);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: var(--pulse-tile);
+  border: 1px solid var(--bs-border-color);
   border-radius: 0.75rem;
 }
 
@@ -42,4 +79,133 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Primary Electric Indigo Button */
+.btn-indigo {
+  --bs-btn-bg: #6366f1;
+  --bs-btn-border-color: #6366f1;
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-bg: #4f46e5;
+  --bs-btn-hover-border-color: #4f46e5;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: #4338ca;
+  --bs-btn-active-border-color: #4338ca;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-bg: #6366f1;
+  --bs-btn-disabled-border-color: #6366f1;
+}
+
+/* App Shell Layout */
+.pulse-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--pulse-sidebar-bg);
+  border-right: 1px solid var(--bs-border-color);
+  transition:
+    width 0.22s ease,
+    transform 0.22s ease;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1040;
+}
+
+.pulse-sidebar.collapsed {
+  width: 78px;
+}
+
+.pulse-main-wrapper {
+  margin-left: 260px;
+  min-height: 100vh;
+  transition: margin-left 0.22s ease;
+}
+
+.pulse-main-wrapper.sidebar-collapsed {
+  margin-left: 78px;
+}
+
+@media (max-width: 991.98px) {
+  .pulse-sidebar {
+    transform: translateX(-100%);
+    width: 260px !important;
+  }
+
+  .pulse-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .pulse-main-wrapper,
+  .pulse-main-wrapper.sidebar-collapsed {
+    margin-left: 0;
+  }
+}
+
+.pulse-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(2px);
+  z-index: 1035;
+}
+
+.pulse-navbar {
+  height: 64px;
+  background: var(--pulse-navbar-bg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bs-border-color);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+/* Sidebar Nav Links */
+.pulse-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.65rem;
+  color: var(--pulse-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pulse-nav-link:hover {
+  background: var(--pulse-hover-bg);
+  color: var(--bs-body-color);
+}
+
+.pulse-nav-link.active {
+  background: var(--pulse-active-bg);
+  color: var(--pulse-active-text);
+  font-weight: 600;
+}
+
+.pulse-sidebar.collapsed .pulse-nav-link {
+  justify-content: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.pulse-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
 }

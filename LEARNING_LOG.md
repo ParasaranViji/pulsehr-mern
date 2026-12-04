@@ -31,3 +31,12 @@ We learned how `.gitignore` protects sensitive data. By listing filenames like `
 - **Password Hashing (`bcryptjs`):** Passwords are salted and hashed inside a Mongoose `pre("save")` hook before hitting MongoDB, and hidden from API queries using `select: false`.
 - **Stateless JWT Auth (`jsonwebtoken`):** On login, Express signs a token containing `{ id, role }` using `JWT_SECRET`. Clients send it in the `Authorization: Bearer <token>` header.
 - **Custom Express Middleware Chain:** Requests pass through `protect` (verifies token & active account) → `authorize("Admin")` (Role-Based Access Control) → Controller → Centralized `errorHandler` (converts Mongoose/JWT errors into consistent JSON).
+
+# Day 03 Report — Redux Toolkit, Axios Interceptors, Nested Router & Bootstrap 5.3.9 UI Shell
+
+## Key Concepts Learned
+
+- **Redux Toolkit (`configureStore`, `createSlice`, `createAsyncThunk`):** Centralized global state into `authSlice` (user, JWT, login/session thunks) and `uiSlice` (Dark/Light theme, collapsible sidebar). Components dispatch actions and read state using `useSelector` without prop drilling.
+- **Axios JWT Interceptors (`axiosClient.js`):** A request interceptor automatically attaches `Authorization: Bearer <token>` to every outgoing HR API request, while a response interceptor catches `401 Unauthorized` errors on protected endpoints to auto-logout expired sessions.
+- **Nested Routing (`<Outlet />`) & RBAC `<ProtectedRoute />`:** `<AppLayout />` keeps the Sidebar and TopNavbar mounted once while `<Outlet />` swaps active pages inside the content area. `<ProtectedRoute />` blocks unauthenticated visitors (redirecting to `/login`) and checks `allowedRoles` to block unauthorized roles (redirecting to `/unauthorized`).
+- **Bootstrap 5.3.9 Native Theming:** Toggling `<html data-bs-theme="dark" | "light">` via Redux dynamically switches all Bootstrap components and custom Midnight Slate & Electric Indigo CSS variables with zero page reload.
