@@ -40,3 +40,17 @@ We learned how `.gitignore` protects sensitive data. By listing filenames like `
 - **Axios JWT Interceptors (`axiosClient.js`):** A request interceptor automatically attaches `Authorization: Bearer <token>` to every outgoing HR API request, while a response interceptor catches `401 Unauthorized` errors on protected endpoints to auto-logout expired sessions.
 - **Nested Routing (`<Outlet />`) & RBAC `<ProtectedRoute />`:** `<AppLayout />` keeps the Sidebar and TopNavbar mounted once while `<Outlet />` swaps active pages inside the content area. `<ProtectedRoute />` blocks unauthenticated visitors (redirecting to `/login`) and checks `allowedRoles` to block unauthorized roles (redirecting to `/unauthorized`).
 - **Bootstrap 5.3.9 Native Theming:** Toggling `<html data-bs-theme="dark" | "light">` via Redux dynamically switches all Bootstrap components and custom Midnight Slate & Electric Indigo CSS variables with zero page reload.
+
+# Day 04 Report — Admin Organization & Jobs CRUD
+
+## Key Concepts Learned
+
+- **Normalized Master Data & `.populate()`:** Modeled Job Titles, INR Pay Grades, Employment Statuses, Departments, and Locations in dedicated Mongoose collections so employees and org units reference them cleanly by `ObjectId`, and used `.populate("parentDepartment", "name code")` to display parent department hierarchy.
+- **Schema-Level Business Rules & Case-Insensitive Uniqueness:** Enforced data validation directly in Mongoose schemas—including `maxSalary >= minSalary` on `PayGrade`, 6-digit Indian PIN code validation on `Location`, and case-insensitive unique indexes—handled cleanly through centralized `errorMiddleware.js`.
+- **Full CRUD & Bulk Delete Across Backend and Redux:** Built `adminOrgController.js` (`GET`, `POST`, `PUT`, `DELETE`, and `POST /:resource/bulk-delete` via `deleteMany`) guarded by `protect` and `authorize("Admin")`, wired it to `adminSlice.js` with `axiosClient`, and rendered the 5-tab Bootstrap 5.3.9 workspace on `/admin`.
+
+## Day 04 Errors & Corrections
+
+- **Route Not Found (`404`) Before Restart / Mount Check:** Hitting `/api/admin/job-titles` returned `"Route not found"` until `adminRoutes` was saved and mounted before `notFound` in `server/index.js` and the `nodemon` backend server was restarted (`rs`).
+- **Missing Bearer Token (`401`) vs. Non-Admin RBAC (`403`):** Calling `/api/admin/*` or `/api/auth/admin-check` without a `Bearer` token returned `401` from `protect`, whereas calling with `arjun`'s (`ESS`) valid JWT token returned `403 Forbidden` from `authorize("Admin")`.
+- **VS Code Git `U` Badge vs. Unsaved File:** A `U` indicator on newly created Day 4 files (`Department.js`, `Location.js`, `adminOrgController.js`, `adminRoutes.js`) meant **Untracked** in Git after saving—not unsaved changes—and cleared once staged and committed in Git.
