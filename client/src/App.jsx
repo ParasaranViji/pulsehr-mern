@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import AdminPage from "./pages/AdminPage";
 import ModulePlaceholderPage from "./pages/ModulePlaceholderPage.jsx";
 import UnauthorizedPage from "./pages/UnauthorizedPage.jsx";
 
@@ -41,16 +42,7 @@ export default function App() {
 
           {/* Admin-Only Routes */}
           <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
-            <Route
-              path="admin"
-              element={
-                <ModulePlaceholderPage
-                  title="Admin & Organization Setup"
-                  day="Days 4–5"
-                  description="Manage Job Titles, INR Pay Grades, Employment Statuses, Departments, Locations, and User Accounts."
-                />
-              }
-            />
+            <Route path="admin" element={<AdminPage />} />
           </Route>
 
           {/* Admin & Supervisor Routes */}
