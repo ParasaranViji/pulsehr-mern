@@ -1,13 +1,25 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosClient from "../../api/axiosClient";
 
-const emptyBuckets = () => ({
-  "job-titles": [],
-  "pay-grades": [],
-  "employment-statuses": [],
-  departments: [],
-  locations: [],
-});
+const initialState = {
+  itemsByResource: {
+    "job-titles": [],
+    "pay-grades": [],
+    "employment-statuses": [],
+    departments: [],
+    locations: [],
+  },
+  users: [],
+  auditLogs: [],
+  loading: false,
+  saving: false,
+  userSaving: false,
+  error: null,
+  successMessage: null,
+};
+
+const extractError = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
 
 export const fetchAdminResource = createAsyncThunk(
   "admin/fetchResource",
@@ -16,9 +28,7 @@ export const fetchAdminResource = createAsyncThunk(
       const { data } = await axiosClient.get(`/admin/${resource}`);
       return { resource, items: data.data || [] };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || `Failed to load ${resource}`,
-      );
+      return rejectWithValue(extractError(error, `Failed to load ${resource}`));
     }
   },
 );
@@ -28,11 +38,13 @@ export const createAdminItem = createAsyncThunk(
   async ({ resource, payload }, { rejectWithValue }) => {
     try {
       const { data } = await axiosClient.post(`/admin/${resource}`, payload);
-      return { resource, item: data.data, message: data.message };
+      return {
+        resource,
+        item: data.data,
+        message: data.message || "Record created",
+      };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || `Failed to create ${resource} entry`,
-      );
+      return rejectWithValue(extractError(error, "Failed to create record"));
     }
   },
 );
@@ -45,11 +57,13 @@ export const updateAdminItem = createAsyncThunk(
         `/admin/${resource}/${id}`,
         payload,
       );
-      return { resource, item: data.data, message: data.message };
+      return {
+        resource,
+        item: data.data,
+        message: data.message || "Record updated",
+      };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || `Failed to update ${resource} entry`,
-      );
+      return rejectWithValue(extractError(error, "Failed to update record"));
     }
   },
 );
@@ -59,11 +73,13 @@ export const deleteAdminItem = createAsyncThunk(
   async ({ resource, id }, { rejectWithValue }) => {
     try {
       const { data } = await axiosClient.delete(`/admin/${resource}/${id}`);
-      return { resource, id: data.deletedId || id, message: data.message };
+      return {
+        resource,
+        id,
+        message: data.message || "Record deleted",
+      };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || `Failed to delete ${resource} entry`,
-      );
+      return rejectWithValue(extractError(error, "Failed to delete record"));
     }
   },
 );
@@ -78,29 +94,123 @@ export const bulkDeleteAdminItems = createAsyncThunk(
           ids,
         },
       );
-      return { resource, ids, message: data.message };
+      return {
+        resource,
+        ids,
+        message: data.message || `${ids.length} record(s) deleted`,
+      };
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          `Failed to bulk delete ${resource} entries`,
+        extractError(error, "Failed to delete selected records"),
       );
+    }
+  },
+);
+
+export const fetchAdminUsers = createAsyncThunk(
+  "admin/fetchUsers",
+  async (params = {}, { rejectWithValue }) => {
+    try {
+      const cleanParams = {};
+      if (params.search?.trim()) cleanParams.search = params.search.trim();
+      if (params.role) cleanParams.role = params.role;
+      if (params.status) cleanParams.status = params.status;
+
+      const { data } = await axiosClient.get("/admin/users", {
+        params: cleanParams,
+      });
+      return data.data || [];
+    } catch (error) {
+      return rejectWithValue(extractError(error, "Failed to load users"));
+    }
+  },
+);
+
+export const createAdminUser = createAsyncThunk(
+  "admin/createUser",
+  async (payload, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosClient.post("/admin/users", payload);
+      return {
+        user: data.data,
+        message: data.message || "User created successfully",
+      };
+    } catch (error) {
+      return rejectWithValue(extractError(error, "Failed to create user"));
+    }
+  },
+);
+
+export const updateAdminUser = createAsyncThunk(
+  "admin/updateUser",
+  async ({ id, payload }, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosClient.put(`/admin/users/${id}`, payload);
+      return {
+        user: data.data,
+        message: data.message || "User updated successfully",
+      };
+    } catch (error) {
+      return rejectWithValue(extractError(error, "Failed to update user"));
+    }
+  },
+);
+
+export const toggleAdminUserStatus = createAsyncThunk(
+  "admin/toggleUserStatus",
+  async ({ id, status }, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosClient.patch(`/admin/users/${id}/status`, {
+        status,
+      });
+      return {
+        user: data.data,
+        message: data.message || "User status updated",
+      };
+    } catch (error) {
+      return rejectWithValue(
+        extractError(error, "Failed to update user status"),
+      );
+    }
+  },
+);
+
+export const deleteAdminUser = createAsyncThunk(
+  "admin/deleteUser",
+  async (id, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosClient.delete(`/admin/users/${id}`);
+      return {
+        id,
+        message: data.message || "User deleted",
+      };
+    } catch (error) {
+      return rejectWithValue(extractError(error, "Failed to delete user"));
+    }
+  },
+);
+
+export const fetchAuditLogs = createAsyncThunk(
+  "admin/fetchAuditLogs",
+  async (limit = 50, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosClient.get("/admin/audit-logs", {
+        params: { limit },
+      });
+      return data.data || [];
+    } catch (error) {
+      return rejectWithValue(extractError(error, "Failed to load audit logs"));
     }
   },
 );
 
 const adminSlice = createSlice({
   name: "admin",
-  initialState: {
-    itemsByResource: emptyBuckets(),
-    loading: false,
-    submitting: false,
-    error: null,
-    notice: null,
-  },
+  initialState,
   reducers: {
     clearAdminFeedback: (state) => {
       state.error = null;
-      state.notice = null;
+      state.successMessage = null;
     },
   },
   extraReducers: (builder) => {
@@ -117,85 +227,169 @@ const adminSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
       .addCase(createAdminItem.pending, (state) => {
-        state.submitting = true;
+        state.saving = true;
         state.error = null;
-        state.notice = null;
+        state.successMessage = null;
       })
       .addCase(createAdminItem.fulfilled, (state, action) => {
-        state.submitting = false;
-        state.itemsByResource[action.payload.resource].unshift(
+        state.saving = false;
+        const list = state.itemsByResource[action.payload.resource] || [];
+        state.itemsByResource[action.payload.resource] = [
           action.payload.item,
-        );
-        state.notice = action.payload.message || "Saved successfully";
+          ...list,
+        ];
+        state.successMessage = action.payload.message;
       })
       .addCase(createAdminItem.rejected, (state, action) => {
-        state.submitting = false;
+        state.saving = false;
         state.error = action.payload;
       })
-
       .addCase(updateAdminItem.pending, (state) => {
-        state.submitting = true;
+        state.saving = true;
         state.error = null;
-        state.notice = null;
+        state.successMessage = null;
       })
       .addCase(updateAdminItem.fulfilled, (state, action) => {
-        state.submitting = false;
-        const list = state.itemsByResource[action.payload.resource];
-        const idx = list.findIndex(
-          (row) => row._id === action.payload.item._id,
+        state.saving = false;
+        const list = state.itemsByResource[action.payload.resource] || [];
+        state.itemsByResource[action.payload.resource] = list.map((entry) =>
+          entry._id === action.payload.item._id ? action.payload.item : entry,
         );
-        if (idx !== -1) {
-          list[idx] = action.payload.item;
-        }
-        state.notice = action.payload.message || "Updated successfully";
+        state.successMessage = action.payload.message;
       })
       .addCase(updateAdminItem.rejected, (state, action) => {
-        state.submitting = false;
+        state.saving = false;
         state.error = action.payload;
       })
-
       .addCase(deleteAdminItem.pending, (state) => {
-        state.submitting = true;
+        state.saving = true;
         state.error = null;
-        state.notice = null;
+        state.successMessage = null;
       })
       .addCase(deleteAdminItem.fulfilled, (state, action) => {
-        state.submitting = false;
-        state.itemsByResource[action.payload.resource] = state.itemsByResource[
-          action.payload.resource
-        ].filter((row) => row._id !== action.payload.id);
-        state.notice = action.payload.message || "Deleted successfully";
+        state.saving = false;
+        const list = state.itemsByResource[action.payload.resource] || [];
+        state.itemsByResource[action.payload.resource] = list.filter(
+          (entry) => entry._id !== action.payload.id,
+        );
+        state.successMessage = action.payload.message;
       })
       .addCase(deleteAdminItem.rejected, (state, action) => {
-        state.submitting = false;
+        state.saving = false;
         state.error = action.payload;
       })
-
       .addCase(bulkDeleteAdminItems.pending, (state) => {
-        state.submitting = true;
+        state.saving = true;
         state.error = null;
-        state.notice = null;
+        state.successMessage = null;
       })
       .addCase(bulkDeleteAdminItems.fulfilled, (state, action) => {
-        state.submitting = false;
-        const removedSet = new Set(action.payload.ids);
-        state.itemsByResource[action.payload.resource] = state.itemsByResource[
-          action.payload.resource
-        ].filter((row) => !removedSet.has(row._id));
-        state.notice = action.payload.message || "Selected items deleted";
+        state.saving = false;
+        const idSet = new Set(action.payload.ids);
+        const list = state.itemsByResource[action.payload.resource] || [];
+        state.itemsByResource[action.payload.resource] = list.filter(
+          (entry) => !idSet.has(entry._id),
+        );
+        state.successMessage = action.payload.message;
       })
       .addCase(bulkDeleteAdminItems.rejected, (state, action) => {
-        state.submitting = false;
+        state.saving = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchAdminUsers.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAdminUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.users = action.payload;
+      })
+      .addCase(fetchAdminUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(createAdminUser.pending, (state) => {
+        state.userSaving = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(createAdminUser.fulfilled, (state, action) => {
+        state.userSaving = false;
+        state.users = [action.payload.user, ...state.users];
+        state.successMessage = action.payload.message;
+      })
+      .addCase(createAdminUser.rejected, (state, action) => {
+        state.userSaving = false;
+        state.error = action.payload;
+      })
+      .addCase(updateAdminUser.pending, (state) => {
+        state.userSaving = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(updateAdminUser.fulfilled, (state, action) => {
+        state.userSaving = false;
+        state.users = state.users.map((u) =>
+          u._id === action.payload.user._id ? action.payload.user : u,
+        );
+        state.successMessage = action.payload.message;
+      })
+      .addCase(updateAdminUser.rejected, (state, action) => {
+        state.userSaving = false;
+        state.error = action.payload;
+      })
+      .addCase(toggleAdminUserStatus.pending, (state) => {
+        state.userSaving = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(toggleAdminUserStatus.fulfilled, (state, action) => {
+        state.userSaving = false;
+        state.users = state.users.map((u) =>
+          u._id === action.payload.user._id ? action.payload.user : u,
+        );
+        state.successMessage = action.payload.message;
+      })
+      .addCase(toggleAdminUserStatus.rejected, (state, action) => {
+        state.userSaving = false;
+        state.error = action.payload;
+      })
+      .addCase(deleteAdminUser.pending, (state) => {
+        state.userSaving = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(deleteAdminUser.fulfilled, (state, action) => {
+        state.userSaving = false;
+        state.users = state.users.filter((u) => u._id !== action.payload.id);
+        state.successMessage = action.payload.message;
+      })
+      .addCase(deleteAdminUser.rejected, (state, action) => {
+        state.userSaving = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchAuditLogs.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAuditLogs.fulfilled, (state, action) => {
+        state.loading = false;
+        state.auditLogs = action.payload;
+      })
+      .addCase(fetchAuditLogs.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.payload;
       });
   },
 });
 
 export const { clearAdminFeedback } = adminSlice.actions;
+
 export const selectAdminState = (state) => state.admin;
-export const selectResourceItems = (resource) => (state) =>
+export const selectAdminItems = (resource) => (state) =>
   state.admin.itemsByResource[resource] || [];
+export const selectAdminUsers = (state) => state.admin.users || [];
+export const selectAuditLogs = (state) => state.admin.auditLogs || [];
 
 export default adminSlice.reducer;

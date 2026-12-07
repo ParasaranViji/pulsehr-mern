@@ -54,3 +54,11 @@ We learned how `.gitignore` protects sensitive data. By listing filenames like `
 - **Route Not Found (`404`) Before Restart / Mount Check:** Hitting `/api/admin/job-titles` returned `"Route not found"` until `adminRoutes` was saved and mounted before `notFound` in `server/index.js` and the `nodemon` backend server was restarted (`rs`).
 - **Missing Bearer Token (`401`) vs. Non-Admin RBAC (`403`):** Calling `/api/admin/*` or `/api/auth/admin-check` without a `Bearer` token returned `401` from `protect`, whereas calling with `arjun`'s (`ESS`) valid JWT token returned `403 Forbidden` from `authorize("Admin")`.
 - **VS Code Git `U` Badge vs. Unsaved File:** A `U` indicator on newly created Day 4 files (`Department.js`, `Location.js`, `adminOrgController.js`, `adminRoutes.js`) meant **Untracked** in Git after saving—not unsaved changes—and cleared once staged and committed in Git.
+
+# Day 05 Report — Admin User Management, RBAC Gates & EventEmitter Audit Trail
+
+## Key Concepts Learned
+
+- **User Lifecycle & Account Status Enforcement:** Built Admin user management (`GET`, `POST`, `PUT`, `PATCH /status`, `DELETE`) with search and role/status filters, relying on Mongoose's `pre("save")` hook to hash passwords and `protect` middleware to block `Disabled` accounts.
+- **Layered RBAC (UI + Frontend Route + Backend Middleware):** Combined role-filtered sidebar items (`Sidebar.jsx`), Redux-backed `<ProtectedRoute allowedRoles={["Admin"]} />`, and Express `protect` + `authorize("Admin")` guards so unauthorized roles are blocked at every layer.
+- **Node.js `EventEmitter` Audit Trail:** Emitted domain events (`user:created`, `user:updated`, `user:status_toggled`, `user:deleted`) from `adminUserController.js` through `auditEmitter` so `auditListener.js` logs events and persists `AuditLog` documents asynchronously.
