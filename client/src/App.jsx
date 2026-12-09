@@ -8,7 +8,8 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
-import AdminPage from "./pages/AdminPage";
+import AdminPage from "./pages/AdminPage.jsx";
+import EmployeesPage from "./pages/EmployeesPage.jsx";
 import ModulePlaceholderPage from "./pages/ModulePlaceholderPage.jsx";
 import UnauthorizedPage from "./pages/UnauthorizedPage.jsx";
 
@@ -49,16 +50,7 @@ export default function App() {
           <Route
             element={<ProtectedRoute allowedRoles={["Admin", "Supervisor"]} />}
           >
-            <Route
-              path="pim"
-              element={
-                <ModulePlaceholderPage
-                  title="PIM — Employee Management"
-                  day="Days 6–9"
-                  description="Manage Employee profiles, Indian statutory IDs (PAN, UAN, ESIC), 50% Wage Rule CTC structures, and CSV imports."
-                />
-              }
-            />
+            <Route path="pim" element={<EmployeesPage />} />
             <Route
               path="recruitment"
               element={

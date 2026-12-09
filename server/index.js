@@ -6,6 +6,7 @@ import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import adminUserRoutes from "./routes/adminUserRoutes.js";
+import employeeRoutes from "./routes/employeeRoutes.js";
 import registerAuditListeners from "./listeners/auditListener.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
@@ -34,6 +35,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminUserRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/employees", employeeRoutes);
 
 // Custom Error Middleware (must stay AFTER all routes)
 app.use(notFound);

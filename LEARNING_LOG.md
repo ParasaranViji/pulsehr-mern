@@ -62,3 +62,17 @@ We learned how `.gitignore` protects sensitive data. By listing filenames like `
 - **User Lifecycle & Account Status Enforcement:** Built Admin user management (`GET`, `POST`, `PUT`, `PATCH /status`, `DELETE`) with search and role/status filters, relying on Mongoose's `pre("save")` hook to hash passwords and `protect` middleware to block `Disabled` accounts.
 - **Layered RBAC (UI + Frontend Route + Backend Middleware):** Combined role-filtered sidebar items (`Sidebar.jsx`), Redux-backed `<ProtectedRoute allowedRoles={["Admin"]} />`, and Express `protect` + `authorize("Admin")` guards so unauthorized roles are blocked at every layer.
 - **Node.js `EventEmitter` Audit Trail:** Emitted domain events (`user:created`, `user:updated`, `user:status_toggled`, `user:deleted`) from `adminUserController.js` through `auditEmitter` so `auditListener.js` logs events and persists `AuditLog` documents asynchronously.
+
+# Day 06 Report — PIM Employee Schema, Indian Statutory Fields & Multi-Document Transactions
+
+## Key Concepts Learned
+
+- **2026 Indian Statutory Schema & DRY Helpers:** Built `Employee.js` with auto-generated sequential IDs (`PHR-0001` via `Counter.js`), Day 4 master references (`Department`, `JobTitle`, `Location`), linked `userId`, and Indian statutory fields (PAN, masked identifier ending in 4 digits, 12-digit UAN, 10-digit ESIC, and bank IFSC) backed by reusable validation and filtering helpers in `statutoryHelpers.js`.
+- **Atomic Multi-Document Transactions (`mongoose.startSession()`):** Executed `Employee` creation and optional `User` login provisioning inside `session.withTransaction()` via a shared `runInTransaction` helper so failures roll back both writes atomically without orphan records.
+- **Searchable/Filterable PIM Directory (`/pim`):** Added `employeeSlice.js` and `EmployeesPage.jsx` with live search, Department/Status/Role filtering, an **Add Employee** form with atomic login creation, and RBAC route protection (`Admin`, `Supervisor`).
+
+## Issues Encountered & Fixes Applied
+
+- **Merged Route & Server Code / Relative Import Path:** Split `employeeRoutes.js` and `server/index.js` into separate files, used `../middleware/authMiddleware.js` inside `server/routes/`, and mounted `/api/employees` before `notFound` and `errorHandler`.
+- **Thunder Client Address Bar Method Mistake:** Switched the method dropdown to `POST` and kept only `http://localhost:5000/api/auth/login` in the URL field instead of pasting `POST ` into the URL box.
+- **Route Placeholder & Selector/Store Wiring on `/pim`:** Replaced `ModulePlaceholderPage` with `EmployeesPage` on `path="pim"` in `App.jsx`, updated `EmployeesPage.jsx` to import `selectAdminItems` from `adminSlice.js`, and registered `employeeReducer` in `client/src/app/store.js`.
